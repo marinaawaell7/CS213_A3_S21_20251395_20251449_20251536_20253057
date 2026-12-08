@@ -1,9 +1,9 @@
+#include "BoardGame_Framework.h"
+#include "Numerical Tic Tac Toe.h"
+
 #include <iostream>
 #include <memory>
 #include <array>
-
-#include "BoardGame_Framework.h"
-#include "Numerical Tic Tac Tok.h"
 
 NumericalBoard::NumericalBoard(): bgf::Board<int>(3, 3, 0) {
         for (int i = 0; i < 10; ++i) {
