@@ -1,4 +1,4 @@
-#include "Game3_5x5.h"
+#include "5x5Tic_Tac_Toe.h"
 
 #include <iostream>
 #include <limits>
