@@ -11,7 +11,7 @@
 class WordTicTacToeBoard : public bgf::Board<char> {
 
 private:
-std::setstd::string valid_words;
+std::set<std::string> valid_words;
 
 bool load_dictionary(const std::string& filename);
 
