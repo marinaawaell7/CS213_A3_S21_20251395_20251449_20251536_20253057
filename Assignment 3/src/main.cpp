@@ -2,7 +2,7 @@
 #include "XO_Game.h"
 #include "Numerical Tic Tac Toe.h"
 #include "Obstacles Tic Tac Toe.h"
-#include "Game3_5x5.h"
+#include "5x5Tic_Tac_Toe.h"
 #include "Game4_Word.h"
 #include <iostream>
 #include <memory>
