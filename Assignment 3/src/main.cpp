@@ -4,6 +4,7 @@
 #include "Obstacles Tic Tac Toe.h"
 #include "5x5Tic_Tac_Toe.h"
 #include "word_tictactoe.h"
+#include "Misere Tic Tac Toe.h"
 #include <iostream>
 #include <memory>
 #include <limits>
@@ -35,6 +36,16 @@ void play_obstacles() {
     game.run();
 }
 
+void play_misere() {
+    auto ui = std::make_shared<MisereUI>();
+    auto board = std::make_shared<MisereBoard>();
+
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
@@ -45,6 +56,7 @@ int main() {
             << "3. Obstacles Tic-Tac-Toe\n"
             << "4. 5x5 Tic-Tac-Toe\n"
             << "5. Word Tic-Tac-Toe\n"
+            << "6. Misère Tic-Tac-Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -77,7 +89,10 @@ int main() {
         case 5:
             play_word_tic_tac_toe();
             break;
-            
+
+        case 6:
+            play_misere();
+            break;
 
         default:    
             std::cout << "Invalid choice. Try again.\n";
