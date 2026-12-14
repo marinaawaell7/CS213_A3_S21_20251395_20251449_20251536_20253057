@@ -2,6 +2,7 @@
 #include "XO_Game.h"
 #include "Numerical Tic Tac Toe.h"
 #include "Obstacles Tic Tac Toe.h"
+#include "Game3_5x5.h"
 #include <iostream>
 #include <memory>
 #include <limits>
@@ -41,6 +42,7 @@ int main() {
             << "1. Classic X-O (3x3)\n"
             << "2. Numerical Tic-Tac-Toe\n"
             << "3. Obstacles Tic-Tac-Toe\n"
+            << "4. 5x5 Tic-Tac-Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -64,6 +66,10 @@ int main() {
 
         case 3:
             play_obstacles();
+            break;
+
+        case 4:
+            play_5x5();
             break;
 
         default:    
