@@ -239,7 +239,7 @@ std::cout << "Enter Player 1 name: ";
 std::getline(std::cin >> std::ws, name1);
 
 std::cout << "Enter Player 2 name: ";
-[12/14/2026 10:15 AM] Nada Nasser: std::getline(std::cin >> std::ws, name2);
+std::getline(std::cin >> std::ws, name2);
 
 return {
 
