@@ -47,6 +47,15 @@ void play_misere() {
     game.run();
 }
 
+void play_4x4_tic_tac_toe() {
+    auto ui = make_shared<FourByFourTicTacToe_UI>();
+    auto board = make_shared<FourByFourTicTacToe_Board>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 
 int main() {
     while (true) {
@@ -59,6 +68,7 @@ int main() {
             << "4. 5x5 Tic-Tac-Toe\n"
             << "5. Word Tic-Tac-Toe\n"
             << "6. Misère Tic-Tac-Toe\n"
+            << "7. 4x4 Tic-Tac-Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -94,6 +104,10 @@ int main() {
 
         case 6:
             play_misere();
+            break;
+
+        case 7:
+            play_4x4_tic_tac_toe();
             break;
 
         default:    
