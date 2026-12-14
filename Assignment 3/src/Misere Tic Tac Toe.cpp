@@ -4,12 +4,15 @@
 #include <limits>
 #include <algorithm>
 
+// Constructor
 MisereBoard::MisereBoard()
     : bgf::Board<char>(3, 3, BLANK) {}
 
+// Check if a symbol has three in a row
 bool MisereBoard::has_three_in_a_row(char symbol) const {
 
     for (int i = 0; i < 3; i++) {
+
         if (board[i][0] == symbol &&
             board[i][1] == symbol &&
             board[i][2] == symbol)
@@ -34,6 +37,7 @@ bool MisereBoard::has_three_in_a_row(char symbol) const {
     return false;
 }
 
+// Update board
 bool MisereBoard::update_board(const bgf::Move<char>& move) {
 
     int x = move.get_x();
@@ -51,6 +55,7 @@ bool MisereBoard::update_board(const bgf::Move<char>& move) {
     return true;
 }
 
+// Undo move
 bool MisereBoard::undo_move(const bgf::Move<char>& move) {
 
     int x = move.get_x();
@@ -65,15 +70,18 @@ bool MisereBoard::undo_move(const bgf::Move<char>& move) {
     return true;
 }
 
+// A player does not win by completing a line in Misere
 bool MisereBoard::is_win(const bgf::Player<char>& player) const {
-
-    char symbol = player.get_symbol();
-
-    char opponent = (symbol == 'X') ? 'O' : 'X';
-
-    return has_three_in_a_row(opponent);
+    return false;
 }
 
+// A player loses if they complete three in a row
+bool MisereBoard::is_lose(const bgf::Player<char>& player) const {
+
+    return has_three_in_a_row(player.get_symbol());
+}
+
+// Draw
 bool MisereBoard::is_draw(const bgf::Player<char>& player) const {
 
     return n_moves == 9 &&
@@ -81,11 +89,13 @@ bool MisereBoard::is_draw(const bgf::Player<char>& player) const {
            !has_three_in_a_row('O');
 }
 
+// Clone board
 std::unique_ptr<bgf::Board<char>> MisereBoard::clone() const {
 
     return std::make_unique<MisereBoard>(*this);
 }
 
+// Get valid moves
 std::vector<bgf::Move<char>>
 MisereBoard::get_valid_moves(char symbol) const {
 
@@ -103,16 +113,56 @@ MisereBoard::get_valid_moves(char symbol) const {
     return moves;
 }
 
+// UI constructor
 MisereUI::MisereUI() : bgf::ConsoleUI<char>(3) {}
 
+// Setup players
 std::array<std::shared_ptr<bgf::Player<char>>, 2>
 MisereUI::setup_players() {
 
-    return bgf::ConsoleUI<char>::setup_players();
+    auto create_player = [this](
+        const std::string& label,
+        char symbol
+    ) -> std::shared_ptr<bgf::Player<char>> {
+
+        std::string name = prompt_player_name(label);
+        bgf::PlayerType type = prompt_player_type(label);
+
+        if (type == bgf::PlayerType::RANDOM) {
+            return std::make_shared<bgf::RandomPlayer<char>>(
+                name, symbol
+            );
+        }
+
+        if (type == bgf::PlayerType::AI) {
+            display_message(
+                "Smart AI is not implemented for Misere. "
+                "Random Computer will be used instead."
+            );
+
+            return std::make_shared<bgf::RandomPlayer<char>>(
+                name, symbol
+            );
+        }
+
+        return std::make_shared<bgf::Player<char>>(
+            name,
+            symbol,
+            bgf::PlayerType::HUMAN
+        );
+    };
+
+    return {
+        create_player("Player 1", 'X'),
+        create_player("Player 2", 'O')
+    };
 }
 
+// Get human move
 std::optional<bgf::Move<char>>
-MisereUI::get_human_move(const bgf::Player<char>& player) {
+MisereUI::get_human_move(
+    const bgf::Player<char>& player
+) {
 
     int x, y;
 
@@ -121,12 +171,18 @@ MisereUI::get_human_move(const bgf::Player<char>& player) {
               << "), enter row and column (0-2): ";
 
     if (!(std::cin >> x >> y)) {
+
         std::cin.clear();
+
         std::cin.ignore(
-            std::numeric_limits<std::streamsize>::max(), '\n'
+            std::numeric_limits<std::streamsize>::max(),
+            '\n'
         );
+
         return std::nullopt;
     }
 
-    return bgf::Move<char>(x, y, player.get_symbol());
+    return bgf::Move<char>(
+        x, y, player.get_symbol()
+    );
 }
