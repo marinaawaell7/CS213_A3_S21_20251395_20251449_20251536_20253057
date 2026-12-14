@@ -5,6 +5,7 @@
 #include "5x5Tic_Tac_Toe.h"
 #include "word_tictactoe.h"
 #include "Misere Tic Tac Toe.h"
+#include "4x4 Tic-Tac-Toe.h"
 #include <iostream>
 #include <memory>
 #include <limits>
