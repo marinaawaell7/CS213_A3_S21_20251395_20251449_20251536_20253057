@@ -67,7 +67,7 @@ int main() {
             << "3. Obstacles Tic-Tac-Toe\n"
             << "4. 5x5 Tic-Tac-Toe\n"
             << "5. Word Tic-Tac-Toe\n"
-            << "6. Misère Tic-Tac-Toe\n"
+            << "6. Misere Tic-Tac-Toe\n"
             << "7. 4x4 Tic-Tac-Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
