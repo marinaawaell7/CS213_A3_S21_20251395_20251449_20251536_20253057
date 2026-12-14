@@ -1,0 +1,132 @@
+
+#include "Misere Tic Tac Toe.h"
+#include <iostream>
+#include <limits>
+#include <algorithm>
+
+MisereBoard::MisereBoard()
+    : bgf::Board<char>(3, 3, BLANK) {}
+
+bool MisereBoard::has_three_in_a_row(char symbol) const {
+
+    for (int i = 0; i < 3; i++) {
+        if (board[i][0] == symbol &&
+            board[i][1] == symbol &&
+            board[i][2] == symbol)
+            return true;
+
+        if (board[0][i] == symbol &&
+            board[1][i] == symbol &&
+            board[2][i] == symbol)
+            return true;
+    }
+
+    if (board[0][0] == symbol &&
+        board[1][1] == symbol &&
+        board[2][2] == symbol)
+        return true;
+
+    if (board[0][2] == symbol &&
+        board[1][1] == symbol &&
+        board[2][0] == symbol)
+        return true;
+
+    return false;
+}
+
+bool MisereBoard::update_board(const bgf::Move<char>& move) {
+
+    int x = move.get_x();
+    int y = move.get_y();
+
+    if (!in_bounds(x, y))
+        return false;
+
+    if (board[x][y] != BLANK)
+        return false;
+
+    board[x][y] = move.get_symbol();
+    n_moves++;
+
+    return true;
+}
+
+bool MisereBoard::undo_move(const bgf::Move<char>& move) {
+
+    int x = move.get_x();
+    int y = move.get_y();
+
+    if (!in_bounds(x, y) || board[x][y] == BLANK)
+        return false;
+
+    board[x][y] = BLANK;
+    n_moves--;
+
+    return true;
+}
+
+bool MisereBoard::is_win(const bgf::Player<char>& player) const {
+
+    char symbol = player.get_symbol();
+
+    char opponent = (symbol == 'X') ? 'O' : 'X';
+
+    return has_three_in_a_row(opponent);
+}
+
+bool MisereBoard::is_draw(const bgf::Player<char>& player) const {
+
+    return n_moves == 9 &&
+           !has_three_in_a_row('X') &&
+           !has_three_in_a_row('O');
+}
+
+std::unique_ptr<bgf::Board<char>> MisereBoard::clone() const {
+
+    return std::make_unique<MisereBoard>(*this);
+}
+
+std::vector<bgf::Move<char>>
+MisereBoard::get_valid_moves(char symbol) const {
+
+    std::vector<bgf::Move<char>> moves;
+
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+
+            if (board[i][j] == BLANK) {
+                moves.emplace_back(i, j, symbol);
+            }
+        }
+    }
+
+    return moves;
+}
+
+MisereUI::MisereUI() : bgf::ConsoleUI<char>(3) {}
+
+std::array<std::shared_ptr<bgf::Player<char>>, 2>
+MisereUI::setup_players() {
+
+    return bgf::ConsoleUI<char>::setup_players();
+}
+
+std::optional<bgf::Move<char>>
+MisereUI::get_human_move(const bgf::Player<char>& player) {
+
+    int x, y;
+
+    std::cout << player.get_name()
+              << " (" << player.get_symbol()
+              << "), enter row and column (0-2): ";
+
+    if (!(std::cin >> x >> y)) {
+        std::cin.clear();
+        std::cin.ignore(
+            std::numeric_limits<std::streamsize>::max(), '\n'
+        );
+        return std::nullopt;
+    }
+
+    return bgf::Move<char>(x, y, player.get_symbol());
+}
