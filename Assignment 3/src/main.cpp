@@ -46,6 +46,7 @@ void play_misere() {
     game.run();
 }
 
+
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
