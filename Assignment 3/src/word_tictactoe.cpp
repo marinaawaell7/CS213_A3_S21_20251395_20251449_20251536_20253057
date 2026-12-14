@@ -1,4 +1,4 @@
- #include "Game4_Word.h"
+ #include "word_tictactoe.h"
 
 #include <iostream>
 #include <fstream>
