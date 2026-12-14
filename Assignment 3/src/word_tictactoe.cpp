@@ -1,4 +1,4 @@
- #include "word_tictactoe.h"
+#include "word_tictactoe.h"
 
 #include <iostream>
 #include <fstream>
