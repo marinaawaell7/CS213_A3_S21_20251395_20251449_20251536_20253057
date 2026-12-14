@@ -154,3 +154,8 @@ MisereUI::get_human_move(const bgf::Player<char>& player) {
 
     return bgf::Move<char>(x, y, player.get_symbol());
 }
+
+
+bool MisereBoard::is_lose(const bgf::Player<char>& player) const {
+    return has_three_in_a_row(player.get_symbol());
+}
