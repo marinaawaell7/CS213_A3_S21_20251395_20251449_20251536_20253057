@@ -3,6 +3,7 @@
 #include "Numerical Tic Tac Toe.h"
 #include "Obstacles Tic Tac Toe.h"
 #include "Game3_5x5.h"
+#include "Game4_Word.h"
 #include <iostream>
 #include <memory>
 #include <limits>
@@ -43,6 +44,7 @@ int main() {
             << "2. Numerical Tic-Tac-Toe\n"
             << "3. Obstacles Tic-Tac-Toe\n"
             << "4. 5x5 Tic-Tac-Toe\n"
+            << "5. Word Tic-Tac-Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -71,6 +73,11 @@ int main() {
         case 4:
             play_5x5();
             break;
+
+        case 5:
+            play_word_tic_tac_toe();
+            break;
+            
 
         default:    
             std::cout << "Invalid choice. Try again.\n";
