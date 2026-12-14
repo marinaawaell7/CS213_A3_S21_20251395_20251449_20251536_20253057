@@ -3,7 +3,7 @@
 #include "Numerical Tic Tac Toe.h"
 #include "Obstacles Tic Tac Toe.h"
 #include "Game3_5x5.h"
-#include "Game4_Word.h"
+ #include "word_tictactoe.h"
 #include <iostream>
 #include <memory>
 #include <limits>
