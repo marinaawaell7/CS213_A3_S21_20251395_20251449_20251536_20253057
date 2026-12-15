@@ -131,22 +131,27 @@ int MisereSmartAI::minimax(
     int depth
 ) const {
 
-    bgf::Player<char> currentPlayer(
-        "Simulation",
-        currentSymbol,
+    // Check the player who made the LAST move.
+    char lastSymbol = (currentSymbol == 'X') ? 'O' : 'X';
+
+    bgf::Player<char> lastPlayer(
+        "Last Player",
+        lastSymbol,
         bgf::PlayerType::AI
     );
 
-    // In Misere, the player who creates three in a row loses.
-    if (simBoard.is_lose(currentPlayer)) {
+    // In Misere, making three in a row means losing.
+    if (simBoard.is_lose(lastPlayer)) {
 
-        if (currentSymbol == symbol)
-            return -10 + depth;
+        // If AI made the last move, AI loses.
+        if (lastSymbol == symbol)
+            return -100 + depth;
 
-        return 10 - depth;
+        // If the opponent made the last move, AI wins.
+        return 100 - depth;
     }
 
-    if (simBoard.is_draw(currentPlayer))
+    if (simBoard.is_draw(lastPlayer))
         return 0;
 
     std::vector<bgf::Move<char>> moves =
@@ -157,16 +162,19 @@ int MisereSmartAI::minimax(
 
     bool maximizing = (currentSymbol == symbol);
 
-    int bestScore = maximizing ? -1000 : 1000;
+    int bestScore = maximizing ? -10000 : 10000;
 
     for (const auto& move : moves) {
 
         if (!simBoard.update_board(move))
             continue;
 
+        char nextSymbol =
+            (currentSymbol == 'X') ? 'O' : 'X';
+
         int score = minimax(
             simBoard,
-            (currentSymbol == 'X') ? 'O' : 'X',
+            nextSymbol,
             depth + 1
         );
 
@@ -184,13 +192,11 @@ int MisereSmartAI::minimax(
 std::optional<bgf::Move<char>>
 MisereSmartAI::choose_move() {
 
-    const bgf::Board<char>* originalBoard =
-        get_board_ptr();
+    const bgf::Board<char>* originalBoard = get_board_ptr();
 
     if (!originalBoard)
         return std::nullopt;
 
-    // Work on a copy so the real game board is not changed.
     std::unique_ptr<bgf::Board<char>> simBoard =
         originalBoard->clone();
 
@@ -203,7 +209,7 @@ MisereSmartAI::choose_move() {
     if (moves.empty())
         return std::nullopt;
 
-    int bestScore = -1000;
+    int bestScore = -10000;
 
     std::optional<bgf::Move<char>> bestMove;
 
@@ -221,7 +227,6 @@ MisereSmartAI::choose_move() {
         simBoard->undo_move(move);
 
         if (score > bestScore) {
-
             bestScore = score;
             bestMove = move;
         }
