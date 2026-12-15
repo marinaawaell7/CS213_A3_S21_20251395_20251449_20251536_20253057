@@ -212,12 +212,32 @@ DiamondBoard::get_valid_moves(char symbol) const {
 
 DiamondUI::DiamondUI()
     : bgf::ConsoleUI<char>(5) {}
+    std::array<std::shared_ptr<bgf::Player<char>>, 2>
+    DiamondUI::setup_players() {
 
-array<shared_ptr<bgf::Player<char>>, 2>
-DiamondUI::setup_players() {
+    std::string name1, name2;
 
-    return bgf::ConsoleUI<char>::setup_players();
+    std::cout << "\n=== Diamond Tic-Tac-Toe ===\n";
+
+    std::cout << "Enter Player 1 name (X): ";
+    std::getline(std::cin >> std::ws, name1);
+
+    std::cout << "Enter Player 2 name (O): ";
+    std::getline(std::cin >> std::ws, name2);
+
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> players;
+
+    players[0] = std::make_shared<bgf::Player<char>>(
+        name1, 'X', bgf::PlayerType::HUMAN
+    );
+
+    players[1] = std::make_shared<bgf::Player<char>>(
+        name2, 'O', bgf::PlayerType::HUMAN
+    );
+
+    return players;
 }
+
 
 optional<bgf::Move<char>>
 DiamondUI::get_human_move(
