@@ -264,3 +264,207 @@ DiamondUI::get_human_move(
         row, col, player.get_symbol()
     );
 }
+
+// ==================== DIAMOND SMART AI ====================
+
+DiamondSmartAI::DiamondSmartAI(
+    std::string name,
+    char symbol
+)
+    : bgf::Player<char>(
+        name,
+        symbol,
+        bgf::PlayerType::AI
+    ) {
+}
+
+// Get the opponent's symbol.
+char DiamondSmartAI::opponent_symbol() const {
+    return (symbol == 'X') ? 'O' : 'X';
+}
+
+
+// Minimax with Alpha-Beta Pruning.
+int DiamondSmartAI::minimax(
+    bgf::Board<char>& simBoard,
+    char currentSymbol,
+    int depth,
+    int alpha,
+    int beta
+) const {
+
+    // The previous player made the last move.
+    char lastSymbol =
+        (currentSymbol == 'X') ? 'O' : 'X';
+
+    bgf::Player<char> lastPlayer(
+        "Last Player",
+        lastSymbol,
+        bgf::PlayerType::AI
+    );
+
+    // Check if the previous player has won.
+    if (simBoard.is_win(lastPlayer)) {
+
+        // AI wins.
+        if (lastSymbol == symbol)
+            return 100 - depth;
+
+        // Opponent wins.
+        return -100 + depth;
+    }
+
+    // Check for a draw.
+    if (simBoard.is_draw(lastPlayer))
+        return 0;
+
+    // Get all possible moves.
+    std::vector<bgf::Move<char>> moves =
+        simBoard.get_valid_moves(currentSymbol);
+
+    if (moves.empty())
+        return 0;
+
+    // Try central positions first.
+    std::stable_sort(
+        moves.begin(),
+        moves.end(),
+        [](const bgf::Move<char>& a,
+           const bgf::Move<char>& b) {
+
+            int distanceA =
+                abs(a.get_x() - 2) + abs(a.get_y() - 2);
+
+            int distanceB =
+                abs(b.get_x() - 2) + abs(b.get_y() - 2);
+
+            return distanceA < distanceB;
+        }
+    );
+
+    bool maximizing = (currentSymbol == symbol);
+
+    int bestScore =
+        maximizing ? -10000 : 10000;
+
+    for (const auto& move : moves) {
+
+        // Try this move.
+        if (!simBoard.update_board(move))
+            continue;
+
+        char nextSymbol =
+            (currentSymbol == 'X') ? 'O' : 'X';
+
+        // Search the next possible state.
+        int score = minimax(
+            simBoard,
+            nextSymbol,
+            depth + 1,
+            alpha,
+            beta
+        );
+
+        // Restore the previous board state.
+        simBoard.undo_move(move);
+
+        if (maximizing) {
+
+            bestScore = std::max(bestScore, score);
+
+            alpha = std::max(alpha, bestScore);
+        }
+        else {
+
+            bestScore = std::min(bestScore, score);
+
+            beta = std::min(beta, bestScore);
+        }
+
+        // Stop searching branches that cannot improve
+        // the current result.
+        if (beta <= alpha)
+            break;
+    }
+
+    return bestScore;
+}
+
+
+// Choose the best move for the AI.
+std::optional<bgf::Move<char>>
+DiamondSmartAI::choose_move() {
+
+    // Get the actual game board.
+    const bgf::Board<char>* originalBoard =
+        get_board_ptr();
+
+    if (!originalBoard)
+        return std::nullopt;
+
+    // Work on a copy so the real board is not changed.
+    std::unique_ptr<bgf::Board<char>> simBoard =
+        originalBoard->clone();
+
+    if (!simBoard)
+        return std::nullopt;
+
+    // Get all legal AI moves.
+    std::vector<bgf::Move<char>> moves =
+        simBoard->get_valid_moves(symbol);
+
+    if (moves.empty())
+        return std::nullopt;
+
+    // Try central positions first.
+    std::stable_sort(
+        moves.begin(),
+        moves.end(),
+        [](const bgf::Move<char>& a,
+           const bgf::Move<char>& b) {
+
+            int distanceA =
+                abs(a.get_x() - 2) + abs(a.get_y() - 2);
+
+            int distanceB =
+                abs(b.get_x() - 2) + abs(b.get_y() - 2);
+
+            return distanceA < distanceB;
+        }
+    );
+
+    int bestScore = -10000;
+    int alpha = -10000;
+    int beta = 10000;
+
+    std::optional<bgf::Move<char>> bestMove;
+
+    // Test every possible first move.
+    for (const auto& move : moves) {
+
+        if (!simBoard->update_board(move))
+            continue;
+
+        int score = minimax(
+            *simBoard,
+            opponent_symbol(),
+            1,
+            alpha,
+            beta
+        );
+
+        // Restore the board after simulation.
+        simBoard->undo_move(move);
+
+        if (score > bestScore) {
+
+            bestScore = score;
+            bestMove = move;
+        }
+
+        // Update alpha for the root maximizing player.
+        alpha = std::max(alpha, bestScore);
+    }
+
+    return bestMove;
+}
