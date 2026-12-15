@@ -48,14 +48,15 @@ public:
     get_human_move(const bgf::Player<char>& player) override;
 };
 class DiamondSmartAI : public bgf::Player<char> {
-
 private:
     char opponent_symbol() const;
 
     int minimax(
         bgf::Board<char>& simBoard,
         char currentSymbol,
-        int depth
+        int depth,
+        int alpha,
+        int beta
     ) const;
 
 public:
