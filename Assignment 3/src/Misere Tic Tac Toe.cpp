@@ -1,7 +1,10 @@
+
 #include "Misere Tic Tac Toe.h"
 #include <iostream>
 #include <limits>
 #include <algorithm>
+
+// ==================== Misere Board ====================
 
 MisereBoard::MisereBoard()
     : bgf::Board<char>(3, 3, BLANK) {}
@@ -73,6 +76,11 @@ bool MisereBoard::is_win(const bgf::Player<char>& player) const {
     return has_three_in_a_row(opponent);
 }
 
+bool MisereBoard::is_lose(const bgf::Player<char>& player) const {
+
+    return has_three_in_a_row(player.get_symbol());
+}
+
 bool MisereBoard::is_draw(const bgf::Player<char>& player) const {
 
     return n_moves == 9 &&
@@ -102,6 +110,126 @@ MisereBoard::get_valid_moves(char symbol) const {
     return moves;
 }
 
+// ==================== SMART AI ====================
+
+MisereSmartAI::MisereSmartAI(std::string name, char symbol)
+    : bgf::Player<char>(
+        name,
+        symbol,
+        bgf::PlayerType::AI
+    ) {
+}
+
+char MisereSmartAI::opponent_symbol() const {
+
+    return (symbol == 'X') ? 'O' : 'X';
+}
+
+int MisereSmartAI::minimax(
+    bgf::Board<char>& simBoard,
+    char currentSymbol,
+    int depth
+) const {
+
+    bgf::Player<char> currentPlayer(
+        "Simulation",
+        currentSymbol,
+        bgf::PlayerType::AI
+    );
+
+    // In Misere, the player who creates three in a row loses.
+    if (simBoard.is_lose(currentPlayer)) {
+
+        if (currentSymbol == symbol)
+            return -10 + depth;
+
+        return 10 - depth;
+    }
+
+    if (simBoard.is_draw(currentPlayer))
+        return 0;
+
+    std::vector<bgf::Move<char>> moves =
+        simBoard.get_valid_moves(currentSymbol);
+
+    if (moves.empty())
+        return 0;
+
+    bool maximizing = (currentSymbol == symbol);
+
+    int bestScore = maximizing ? -1000 : 1000;
+
+    for (const auto& move : moves) {
+
+        if (!simBoard.update_board(move))
+            continue;
+
+        int score = minimax(
+            simBoard,
+            (currentSymbol == 'X') ? 'O' : 'X',
+            depth + 1
+        );
+
+        simBoard.undo_move(move);
+
+        if (maximizing)
+            bestScore = std::max(bestScore, score);
+        else
+            bestScore = std::min(bestScore, score);
+    }
+
+    return bestScore;
+}
+
+std::optional<bgf::Move<char>>
+MisereSmartAI::choose_move() {
+
+    const bgf::Board<char>* originalBoard =
+        get_board_ptr();
+
+    if (!originalBoard)
+        return std::nullopt;
+
+    // Work on a copy so the real game board is not changed.
+    std::unique_ptr<bgf::Board<char>> simBoard =
+        originalBoard->clone();
+
+    if (!simBoard)
+        return std::nullopt;
+
+    std::vector<bgf::Move<char>> moves =
+        simBoard->get_valid_moves(symbol);
+
+    if (moves.empty())
+        return std::nullopt;
+
+    int bestScore = -1000;
+
+    std::optional<bgf::Move<char>> bestMove;
+
+    for (const auto& move : moves) {
+
+        if (!simBoard->update_board(move))
+            continue;
+
+        int score = minimax(
+            *simBoard,
+            opponent_symbol(),
+            1
+        );
+
+        simBoard->undo_move(move);
+
+        if (score > bestScore) {
+
+            bestScore = score;
+            bestMove = move;
+        }
+    }
+
+    return bestMove;
+}
+
 // ==================== Misere UI ====================
 
 MisereUI::MisereUI()
@@ -110,18 +238,25 @@ MisereUI::MisereUI()
 std::array<std::shared_ptr<bgf::Player<char>>, 2>
 MisereUI::setup_players() {
 
-    auto create_player = [this](const std::string& label, char symbol)
-        -> std::shared_ptr<bgf::Player<char>> {
+    auto create_player = [this](
+        const std::string& label,
+        char symbol
+    ) -> std::shared_ptr<bgf::Player<char>> {
 
         std::string name = prompt_player_name(label);
         bgf::PlayerType type = prompt_player_type(label);
 
         if (type == bgf::PlayerType::RANDOM) {
-            return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+
+            return std::make_shared<bgf::RandomPlayer<char>>(
+                name, symbol
+            );
         }
 
         return std::make_shared<bgf::Player<char>>(
-            name, symbol, bgf::PlayerType::HUMAN
+            name,
+            symbol,
+            bgf::PlayerType::HUMAN
         );
     };
 
@@ -132,7 +267,9 @@ MisereUI::setup_players() {
 }
 
 std::optional<bgf::Move<char>>
-MisereUI::get_human_move(const bgf::Player<char>& player) {
+MisereUI::get_human_move(
+    const bgf::Player<char>& player
+) {
 
     int x, y;
 
@@ -145,16 +282,14 @@ MisereUI::get_human_move(const bgf::Player<char>& player) {
         std::cin.clear();
 
         std::cin.ignore(
-            std::numeric_limits<std::streamsize>::max(), '\n'
+            std::numeric_limits<std::streamsize>::max(),
+            '\n'
         );
 
         return std::nullopt;
     }
 
-    return bgf::Move<char>(x, y, player.get_symbol());
-}
-
-
-bool MisereBoard::is_lose(const bgf::Player<char>& player) const {
-    return has_three_in_a_row(player.get_symbol());
+    return bgf::Move<char>(
+        x, y, player.get_symbol()
+    );
 }

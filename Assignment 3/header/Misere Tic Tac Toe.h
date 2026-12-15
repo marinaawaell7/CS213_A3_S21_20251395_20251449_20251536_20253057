@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include "BoardGame_Framework.h"
@@ -27,6 +28,26 @@ public:
 
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 };
+
+// ==================== SMART AI ====================
+
+class MisereSmartAI : public bgf::Player<char> {
+private:
+    char opponent_symbol() const;
+
+    int minimax(
+        bgf::Board<char>& simBoard,
+        char currentSymbol,
+        int depth
+    ) const;
+
+public:
+    MisereSmartAI(std::string name, char symbol);
+
+    std::optional<bgf::Move<char>> choose_move() override;
+};
+
+// ==================== Misere UI ====================
 
 class MisereUI : public bgf::ConsoleUI<char> {
 public:
