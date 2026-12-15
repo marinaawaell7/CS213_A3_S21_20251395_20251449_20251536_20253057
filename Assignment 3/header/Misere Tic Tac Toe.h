@@ -21,12 +21,33 @@ public:
     bool undo_move(const bgf::Move<char>& move) override;
 
     bool is_win(const bgf::Player<char>& player) const override;
+    bool is_lose(const bgf::Player<char>& player) const override;
     bool is_draw(const bgf::Player<char>& player) const override;
 
     std::unique_ptr<bgf::Board<char>> clone() const override;
 
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 };
+
+// ==================== SMART AI ====================
+
+class MisereSmartAI : public bgf::Player<char> {
+private:
+    char opponent_symbol() const;
+
+    int minimax(
+        bgf::Board<char>& simBoard,
+        char currentSymbol,
+        int depth
+    ) const;
+
+public:
+    MisereSmartAI(std::string name, char symbol);
+
+    std::optional<bgf::Move<char>> choose_move() override;
+};
+
+// ==================== Misere UI ====================
 
 class MisereUI : public bgf::ConsoleUI<char> {
 public:
@@ -37,4 +58,20 @@ public:
 
     std::optional<bgf::Move<char>>
     get_human_move(const bgf::Player<char>& player) override;
+};
+class MisereSmartAI : public bgf::Player<char>
+{
+private:
+    char opponent_symbol() const;
+
+    int minimax(
+        bgf::Board<char>& simBoard,
+        char currentSymbol,
+        int depth
+    ) const;
+
+public:
+    MisereSmartAI(std::string name, char symbol);
+
+    std::optional<bgf::Move<char>> choose_move() override;
 };

@@ -1,10 +1,8 @@
 
-#include "BoardGame_Framework.h"
 #include "Diamond Tic-Tac-Toe.h"
 
 #include <iostream>
 #include <limits>
-#include <memory>
 #include <algorithm>
 
 using namespace std;
@@ -12,18 +10,17 @@ using namespace std;
 DiamondBoard::DiamondBoard()
     : bgf::Board<char>(5, 5, EMPTY) {
 
-    // Mark cells outside the diamond
     for (int i = 0; i < 5; i++) {
         for (int j = 0; j < 5; j++) {
-            if (!is_valid_cell(i, j)) {
-                board[i][j] = '#';
+
+            if (!is_playable(i, j)) {
+                board[i][j] = BLOCKED;
             }
         }
     }
 }
 
-// Check whether a cell belongs to the diamond
-bool DiamondBoard::is_valid_cell(int row, int col) const {
+bool DiamondBoard::is_playable(int row, int col) const {
 
     if (!in_bounds(row, col))
         return false;
@@ -37,50 +34,49 @@ bool DiamondBoard::is_valid_cell(int row, int col) const {
     return true;
 }
 
-// Update board
-bool DiamondBoard::update_board(const bgf::Move<char>& move) {
+bool DiamondBoard::update_board(
+    const bgf::Move<char>& move) {
 
-    int row = move.get_x();
-    int col = move.get_y();
+    int x = move.get_x();
+    int y = move.get_y();
+
+    if (!is_playable(x, y))
+        return false;
+
+    if (board[x][y] != EMPTY)
+        return false;
+
     char symbol = move.get_symbol();
-
-    if (!is_valid_cell(row, col))
-        return false;
-
-    if (board[row][col] != EMPTY)
-        return false;
 
     if (symbol != 'X' && symbol != 'O')
         return false;
 
-    board[row][col] = symbol;
-    ++n_moves;
+    board[x][y] = symbol;
+    n_moves++;
 
     return true;
 }
 
-// Undo move
-bool DiamondBoard::undo_move(const bgf::Move<char>& move) {
+bool DiamondBoard::undo_move(
+    const bgf::Move<char>& move) {
 
-    int row = move.get_x();
-    int col = move.get_y();
+    int x = move.get_x();
+    int y = move.get_y();
 
-    if (!is_valid_cell(row, col))
+    if (!is_playable(x, y))
         return false;
 
-    if (board[row][col] != move.get_symbol())
+    if (board[x][y] != move.get_symbol())
         return false;
 
-    board[row][col] = EMPTY;
-    --n_moves;
+    board[x][y] = EMPTY;
+    n_moves--;
 
     return true;
 }
 
-// Check winning condition
-bool DiamondBoard::has_winning_pattern(char symbol) const {
+bool DiamondBoard::has_three_and_four(char symbol) const {
 
-    // Horizontal, vertical, diagonal down-right, diagonal down-left
     const int directions[4][2] = {
         {0, 1},
         {1, 0},
@@ -88,111 +84,121 @@ bool DiamondBoard::has_winning_pattern(char symbol) const {
         {1, -1}
     };
 
-    struct Segment {
-        vector<pair<int, int>> cells;
+    struct Line {
         int direction;
-        int length;
+        vector<pair<int, int>> cells;
     };
 
-    vector<Segment> segments;
+    vector<Line> threeLines;
+    vector<Line> fourLines;
 
-    // Find all complete lines of length 3 and 4
-    for (int length : {3, 4}) {
+    // Find all complete lines of length 3 and 4.
 
-        for (int d = 0; d < 4; d++) {
+    for (int d = 0; d < 4; d++) {
 
-            int dr = directions[d][0];
-            int dc = directions[d][1];
+        int dx = directions[d][0];
+        int dy = directions[d][1];
 
-            for (int row = 0; row < 5; row++) {
-                for (int col = 0; col < 5; col++) {
+        for (int row = 0; row < 5; row++) {
+            for (int col = 0; col < 5; col++) {
 
-                    vector<pair<int, int>> current;
-                    bool valid = true;
+                // Check a line of 3.
+                bool validThree = true;
+                Line lineThree;
+                lineThree.direction = d;
 
-                    for (int k = 0; k < length; k++) {
+                for (int k = 0; k < 3; k++) {
 
-                        int r = row + k * dr;
-                        int c = col + k * dc;
+                    int r = row + k * dx;
+                    int c = col + k * dy;
 
-                        if (!is_valid_cell(r, c) ||
-                            board[r][c] != symbol) {
-                            valid = false;
-                            break;
-                        }
+                    if (!is_playable(r, c) ||
+                        board[r][c] != symbol) {
 
-                        current.push_back({r, c});
+                        validThree = false;
+                        break;
                     }
 
-                    if (valid) {
-                        segments.push_back({current, d, length});
-                    }
+                    lineThree.cells.push_back({r, c});
                 }
+
+                if (validThree)
+                    threeLines.push_back(lineThree);
+
+
+                // Check a line of 4.
+                bool validFour = true;
+                Line lineFour;
+                lineFour.direction = d;
+
+                for (int k = 0; k < 4; k++) {
+
+                    int r = row + k * dx;
+                    int c = col + k * dy;
+
+                    if (!is_playable(r, c) ||
+                        board[r][c] != symbol) {
+
+                        validFour = false;
+                        break;
+                    }
+
+                    lineFour.cells.push_back({r, c});
+                }
+
+                if (validFour)
+                    fourLines.push_back(lineFour);
             }
         }
     }
 
-    // Check two lines with different lengths and directions
-    for (int i = 0; i < (int)segments.size(); i++) {
+    // The two lines must have different directions.
 
-        for (int j = i + 1; j < (int)segments.size(); j++) {
+    for (const auto& three : threeLines) {
+        for (const auto& four : fourLines) {
 
-            const Segment& a = segments[i];
-            const Segment& b = segments[j];
-
-            if (a.length == b.length)
+            if (three.direction == four.direction)
                 continue;
 
-            if (a.direction == b.direction)
-                continue;
-
-            int common = 0;
-
-            for (const auto& p : a.cells) {
-                for (const auto& q : b.cells) {
-
-                    if (p == q)
-                        common++;
-                }
-            }
-
-            if (common == 1)
-                return true;
+            return true;
         }
     }
 
     return false;
 }
 
-// Check winner
-bool DiamondBoard::is_win(const bgf::Player<char>& player) const {
+bool DiamondBoard::is_win(
+    const bgf::Player<char>& player) const {
 
-    return has_winning_pattern(player.get_symbol());
+    return has_three_and_four(player.get_symbol());
 }
 
-// Check draw
-bool DiamondBoard::is_draw(const bgf::Player<char>& player) const {
+bool DiamondBoard::is_draw(
+    const bgf::Player<char>& player) const {
 
-    return n_moves == 13 &&
-           !has_winning_pattern('X') &&
-           !has_winning_pattern('O');
+    if (n_moves < 13)
+        return false;
+
+    return !has_three_and_four('X') &&
+           !has_three_and_four('O');
 }
 
-// Clone board
 unique_ptr<bgf::Board<char>> DiamondBoard::clone() const {
 
     return make_unique<DiamondBoard>(*this);
 }
 
-// Get valid moves
-vector<bgf::Move<char>> DiamondBoard::get_valid_moves(char symbol) const {
+vector<bgf::Move<char>>
+DiamondBoard::get_valid_moves(char symbol) const {
 
     vector<bgf::Move<char>> moves;
 
     for (int i = 0; i < 5; i++) {
         for (int j = 0; j < 5; j++) {
 
-            if (is_valid_cell(i, j) && board[i][j] == EMPTY) {
+            if (is_playable(i, j) &&
+                board[i][j] == EMPTY) {
+
                 moves.emplace_back(i, j, symbol);
             }
         }
@@ -201,104 +207,62 @@ vector<bgf::Move<char>> DiamondBoard::get_valid_moves(char symbol) const {
     return moves;
 }
 
-// Get display matrix
-vector<vector<char>> DiamondBoard::get_display_matrix() const {
 
-    return board;
-}
+// ==================== Diamond UI ====================
 
-// UI constructor
-DiamondUI::DiamondUI() : bgf::ConsoleUI<char>(5) {
-}
+DiamondUI::DiamondUI()
+    : bgf::ConsoleUI<char>(5) {}
+    std::array<std::shared_ptr<bgf::Player<char>>, 2>
+    DiamondUI::setup_players() {
 
-// Setup players
-array<shared_ptr<bgf::Player<char>>, 2>
-DiamondUI::setup_players() {
+    std::string name1, name2;
 
-    cout << "\n=== Diamond Tic-Tac-Toe ===\n";
+    std::cout << "\n=== Diamond Tic-Tac-Toe ===\n";
 
-    string name1, name2;
+    std::cout << "Enter Player 1 name (X): ";
+    std::getline(std::cin >> std::ws, name1);
 
-    cout << "Enter Player 1 name (X): ";
-    getline(cin >> ws, name1);
+    std::cout << "Enter Player 2 name (O): ";
+    std::getline(std::cin >> std::ws, name2);
 
-    cout << "Enter Player 2 name (O): ";
-    getline(cin >> ws, name2);
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> players;
 
-    array<shared_ptr<bgf::Player<char>>, 2> players;
-
-    players[0] = make_shared<bgf::Player<char>>(
+    players[0] = std::make_shared<bgf::Player<char>>(
         name1, 'X', bgf::PlayerType::HUMAN
     );
 
-    players[1] = make_shared<bgf::Player<char>>(
+    players[1] = std::make_shared<bgf::Player<char>>(
         name2, 'O', bgf::PlayerType::HUMAN
     );
 
     return players;
 }
 
-// Get human move
+
 optional<bgf::Move<char>>
-DiamondUI::get_human_move(const bgf::Player<char>& player) {
+DiamondUI::get_human_move(
+    const bgf::Player<char>& player) {
 
     int row, col;
 
-    cout << "\n" << player.get_name()
-         << "'s turn (" << player.get_symbol() << ")\n";
+    cout << player.get_name()
+         << " (" << player.get_symbol() << ")"
+         << ", enter row and column (0-4): ";
 
-    cout << "Enter row (0-4): ";
+    if (!(cin >> row >> col)) {
 
-    if (!(cin >> row)) {
         cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+        cin.ignore(
+            numeric_limits<streamsize>::max(), '\n'
+        );
+
         return nullopt;
     }
 
-    cout << "Enter column (0-4): ";
-
-    if (!(cin >> col)) {
-        cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        return nullopt;
-    }
-
-    if (row < 0 || row > 4 || col < 0 || col > 4) {
-        cout << "Invalid position!\n";
-        return nullopt;
-    }
-
-    return bgf::Move<char>(row, col, player.get_symbol());
-}
-
-// Display diamond board
-void DiamondUI::display_board_matrix(
-    const vector<vector<char>>& matrix
-) const {
-
-    cout << "\n       0   1   2   3   4\n";
-
-    for (int i = 0; i < 5; i++) {
-
-        cout << "   " << i << "   ";
-
-        for (int j = 0; j < 5; j++) {
-
-            if (matrix[i][j] == '#') {
-                cout << "    ";
-            }
-            else if (matrix[i][j] == ' ') {
-                cout << " .  ";
-            }
-            else {
-                cout << " " << matrix[i][j] << "  ";
-            }
-        }
-
-        cout << "\n";
-    }
-
-    cout << endl;
+    return bgf::Move<char>(
+        row, col, player.get_symbol()
+    );
 }
 // ==================== DIAMOND SMART AI ====================
 

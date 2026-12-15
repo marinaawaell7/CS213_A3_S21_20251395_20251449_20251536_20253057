@@ -7,14 +7,17 @@
 #include <array>
 #include <optional>
 #include <string>
+#include <utility>
 
 class DiamondBoard : public bgf::Board<char> {
 
 private:
     static constexpr char EMPTY = ' ';
-    
-    bool is_valid_cell(int row, int col) const;
-    bool has_winning_pattern(char symbol) const;
+    static constexpr char BLOCKED = '#';
+
+    bool is_playable(int row, int col) const;
+
+    bool has_three_and_four(char symbol) const;
 
 public:
     DiamondBoard();
@@ -29,9 +32,8 @@ public:
 
     std::unique_ptr<bgf::Board<char>> clone() const override;
 
-    std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
-
-    std::vector<std::vector<char>> get_display_matrix() const override;
+    std::vector<bgf::Move<char>>
+    get_valid_moves(char symbol) const override;
 };
 
 class DiamondUI : public bgf::ConsoleUI<char> {
@@ -39,15 +41,11 @@ class DiamondUI : public bgf::ConsoleUI<char> {
 public:
     DiamondUI();
 
-    std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
+    std::array<std::shared_ptr<bgf::Player<char>>, 2>
+    setup_players() override;
 
-    std::optional<bgf::Move<char>> get_human_move(
-        const bgf::Player<char>& player
-    ) override;
-
-    void display_board_matrix(
-        const std::vector<std::vector<char>>& matrix
-    ) const override;
+    std::optional<bgf::Move<char>>
+    get_human_move(const bgf::Player<char>& player) override;
 };
 class DiamondSmartAI : public bgf::Player<char> {
 
