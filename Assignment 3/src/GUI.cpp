@@ -1042,6 +1042,13 @@ void CreateCharGame()
                 secondSymbol
             );
         }
+        else if (selectedGame == GAME_MISERE)
+        {
+            players[1] = make_shared<MisereSmartAI>(
+                "Computer",
+                secondSymbol
+            );
+        }
         else
         {
             players[1] = make_shared<bgf::RandomPlayer<char>>(
