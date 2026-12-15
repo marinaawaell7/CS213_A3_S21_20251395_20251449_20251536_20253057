@@ -49,3 +49,19 @@ public:
         const std::vector<std::vector<char>>& matrix
     ) const override;
 };
+class DiamondSmartAI : public bgf::Player<char> {
+
+private:
+    char opponent_symbol() const;
+
+    int minimax(
+        bgf::Board<char>& simBoard,
+        char currentSymbol,
+        int depth
+    ) const;
+
+public:
+    DiamondSmartAI(std::string name, char symbol);
+
+    std::optional<bgf::Move<char>> choose_move() override;
+};
