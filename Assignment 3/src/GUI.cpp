@@ -23,6 +23,8 @@
 #include "word_tictactoe.h"
 #include "Misere Tic Tac Toe.h"
 #include "Diamond Tic-Tac-Toe.h"
+#include "SUS_game.h"
+#include "four-in-a-row.h"
 
 using namespace std;
 
@@ -59,7 +61,7 @@ const COLORREF SHADOW   = RGB(2, 6, 22);
 const COLORREF WINCOLOR = RGB(255, 214, 102);
 
 // one accent colour for every game card
-const COLORREF ACCENTS[7] = { PINK, PURPLE, TEAL, BLUE, GOLD, CORAL, LIME };
+const COLORREF ACCENTS[9] = { PINK, PURPLE, TEAL, BLUE, GOLD, CORAL, LIME, OCOLOR, PINK3 };
 
 // ============================================================
 // GAME TYPES
@@ -73,7 +75,9 @@ enum GameID
     GAME_5X5,
     GAME_WORD,
     GAME_MISERE,
-    GAME_DIAMOND
+    GAME_DIAMOND,
+    GAME_SUS,
+    GAME_FOUR
 };
 
 enum Screen
@@ -145,6 +149,20 @@ vector<GameInfo> games =
         "You need a three-in-a-row and a\n"
         "four-in-a-row in different directions\n"
         "to win."
+    },
+    {
+        "SUS Tic-Tac-Toe",
+        "Players use S and U.\n"
+        "Make the sequence S-U-S in a row,\n"
+        "column or diagonal to score points.\n"
+        "The higher score wins when full."
+    },
+    {
+        "Four-in-a-Row",
+        "Drop your X or O into one of the\n"
+        "seven columns. Pieces fall to the\n"
+        "lowest empty cell. Connect four\n"
+        "horizontally, vertically or diagonally."
     }
 };
 
@@ -982,6 +1000,11 @@ void CreateCharGame()
         firstSymbol = '1';
         secondSymbol = '2';
     }
+    else if (selectedGame == GAME_SUS)
+    {
+        firstSymbol = 'S';
+        secondSymbol = 'U';
+    }
 
     players[0] = make_shared<bgf::Player<char>>(
         player1Name,
@@ -1066,6 +1089,14 @@ void CreateCharGame()
 
     case GAME_DIAMOND:
         charBoard = make_shared<DiamondBoard>();
+        break;
+
+    case GAME_SUS:
+        charBoard = make_shared<SUSBoard>();
+        break;
+
+    case GAME_FOUR:
+        charBoard = make_shared<FourBoard>();
         break;
 
     default:
@@ -1285,6 +1316,11 @@ void CalculateBoardLayout()
 
     if (selectedGame == GAME_OBSTACLES)
         rows = cols = 6;
+    else if (selectedGame == GAME_FOUR)
+    {
+        rows = 6;
+        cols = 7;
+    }
     else if (selectedGame == GAME_5X5 ||
              selectedGame == GAME_DIAMOND)
         rows = cols = 5;
@@ -1349,7 +1385,7 @@ void DrawMenu(HDC hdc)
 
     float age = (GetTickCount64() - screenStart) / 1000.0f;
 
-    for (int i = 0; i < 7; i++)
+    for (int i = 0; i < 9; i++)
     {
         int row = i / 3;
         int col = i % 3;
@@ -1871,6 +1907,27 @@ vector<WinLine> FindWinningLines()
         return lines;
     }
 
+    if (selectedGame == GAME_SUS)
+    {
+        auto sus = dynamic_pointer_cast<SUSBoard>(charBoard);
+        if (!sus)
+            return lines;
+
+        char winner = sus->get_score('S') > sus->get_score('U') ? 'S' : 'U';
+        if (sus->get_score('S') == sus->get_score('U'))
+            return lines;
+
+        FindRun(m, 3, [winner](const vector<char>& v)
+        {
+            return v[0] == 'S' && v[1] == 'U' && v[2] == 'S';
+        }, lines);
+
+        // The board's SUS scoring counts all completed sequences. Show the
+        // winning player's score in the result panel; the sequence overlay is
+        // a visual cue and does not change the board or score.
+        return lines;
+    }
+
     if (selectedGame == GAME_5X5)
     {
         // highlight every group of three that belongs to the winner
@@ -1928,7 +1985,8 @@ vector<WinLine> FindWinningLines()
         }
         else
         {
-            int length = selectedGame == GAME_OBSTACLES ? 4 : 3;
+            int length = (selectedGame == GAME_OBSTACLES ||
+                          selectedGame == GAME_FOUR) ? 4 : 3;
 
             if (FindRun(m, length, same, lines))
                 return lines;
@@ -2148,7 +2206,7 @@ void HandleMenuClick(int x, int y)
     int startX = (windowWidth - totalW) / 2;
     int startY = 285;
 
-    for (int i = 0; i < 7; i++)
+    for (int i = 0; i < 9; i++)
     {
         int row = i / 3;
         int col = i % 3;
@@ -2253,6 +2311,35 @@ void HandleBoardClick(int x, int y)
 
     int row = (y - boardY) / cellSize;
     int col = (x - boardX) / cellSize;
+
+    // Four-in-a-Row uses a 6x7 board. A click selects a column;
+    // the move is placed in that column's lowest available cell.
+    if (selectedGame == GAME_FOUR)
+    {
+        if (row < 0 || row >= 6 || col < 0 || col >= 7)
+            return;
+
+        auto fourBoard = dynamic_pointer_cast<FourBoard>(charBoard);
+        if (!fourBoard)
+            return;
+
+        auto current = charEngine->get_current_player();
+        if (selectedMode == HUMAN_COMPUTER &&
+            current.get_type() != bgf::PlayerType::HUMAN)
+            return;
+
+        int dropRow = fourBoard->get_next_row(col);
+        if (dropRow == -1)
+            return;
+
+        lastHumanCell = dropRow * 10 + col;
+        bgf::Move<char> move(dropRow, col, current.get_symbol());
+        if (charEngine->submit_move(move))
+            RunComputerTurn();
+
+        InvalidateRect(hwndMain, nullptr, FALSE);
+        return;
+    }
 
     if (selectedGame == GAME_NUMERICAL ||
         selectedGame == GAME_WORD)
