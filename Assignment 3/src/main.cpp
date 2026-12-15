@@ -5,7 +5,9 @@
 #include "5x5Tic_Tac_Toe.h"
 #include "word_tictactoe.h"
 #include "Misere Tic Tac Toe.h"
-#include "4x4 Tic-Tac-Toe.h"
+#include "Diamond Tic-Tac-Toe.h"
+#include "SUS_game.h"
+#include "four-in-a-row.h"
 #include <iostream>
 #include <memory>
 #include <limits>
@@ -47,14 +49,38 @@ void play_misere() {
     game.run();
 }
 
-void play_4x4_tic_tac_toe() {
-    auto ui = make_shared<FourByFourTicTacToe_UI>();
-    auto board = make_shared<FourByFourTicTacToe_Board>();
+void play_diamond() {
+    auto ui = std::make_shared<DiamondUI>();
+    auto board = std::make_shared<DiamondBoard>();
     auto players = ui->setup_players();
 
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+
+void play_sus() {
+
+    auto ui = std::make_shared<SUSConsoleUI>();
+    auto board = std::make_shared<SUSBoard>();
+
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+
+    game.run();
+}
+
+
+void play_four() {
+    auto ui = std::make_shared<FourConsoleUI>();
+    auto board = std::make_shared<FourBoard>();
+
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 
 
 int main() {
@@ -68,7 +94,9 @@ int main() {
             << "4. 5x5 Tic-Tac-Toe\n"
             << "5. Word Tic-Tac-Toe\n"
             << "6. Misere Tic-Tac-Toe\n"
-            << "7. 4x4 Tic-Tac-Toe\n"
+            << "7. Diamond Tic-Tac-Toe\n"
+            << "8. SUS\n"
+            << "9. Four-in-a-Row\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -107,7 +135,15 @@ int main() {
             break;
 
         case 7:
-            play_4x4_tic_tac_toe();
+            play_diamond();
+            break;
+
+        case 8:
+            play_sus();
+            break;
+
+        case 9:
+            play_four();
             break;
 
         default:    
