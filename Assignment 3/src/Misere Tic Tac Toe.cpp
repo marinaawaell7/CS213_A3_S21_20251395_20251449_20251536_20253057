@@ -1,4 +1,3 @@
-
 #include "Misere Tic Tac Toe.h"
 #include <iostream>
 #include <limits>
