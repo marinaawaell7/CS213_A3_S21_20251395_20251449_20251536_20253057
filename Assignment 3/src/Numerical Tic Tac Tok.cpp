@@ -156,6 +156,12 @@ vector<vector<int>> NumericalBoard::get_display_matrix() const{
 
 
 //SMART AI
+class NumericalSmartPlayer : public Player<int> {
+public:
+    NumericalSmartPlayer(string name, int symbol);
+    optional<Move<int>> choose_move() override;
+};
+
 NumericalSmartPlayer::NumericalSmartPlayer(string name, int symbol) : Player<int>(name, symbol, PlayerType::AI) {
 }
 
