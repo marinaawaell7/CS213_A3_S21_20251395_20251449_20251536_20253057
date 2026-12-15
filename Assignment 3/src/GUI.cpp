@@ -1021,6 +1021,20 @@ void CreateCharGame()
                 secondSymbol
             );
         }
+        else if (selectedGame == GAME_MISERE)
+        {
+            players[1] = make_shared<MisereSmartAI>(
+                "Computer",
+                secondSymbol
+            );
+        }
+        else if (selectedGame == GAME_DIAMOND)
+        {
+            players[1] = make_shared<DiamondSmartAI>(
+                "Computer",
+                secondSymbol
+            );
+        }
         else if (selectedGame == GAME_WORD)
         {
             players[1] = make_shared<WordRandomPlayer>(
