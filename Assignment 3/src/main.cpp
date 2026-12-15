@@ -9,6 +9,7 @@
 #include "SUS_game.h"
 #include "four-in-a-row.h"
 #include "4x4 Tic-Tac-Toe.h"
+#include "Pyramid Tic-Tac-Toe.h"
 #include <iostream>
 #include <memory>
 #include <limits>
@@ -92,6 +93,15 @@ void play_4x4_tic_tac_toe() {
     game.run();
 }
 
+void play_pyramid(){
+    auto ui = std::make_shared<PyramidUI>();
+    auto board = std::make_shared<PyramidBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 
 int main() {
     while (true) {
@@ -107,7 +117,8 @@ int main() {
             << "7. Diamond Tic-Tac-Toe\n"
             << "8. SUS\n"
             << "9. Four-in-a-Row\n"
-            << "10. 4x4 Tic-Tac-Toe\n"      
+            << "10. 4x4 Tic-Tac-Toe\n"
+            << "11. Pyramid Tic-Tac-Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -159,6 +170,10 @@ int main() {
 
         case 10:
             play_4x4_tic_tac_toe();
+            break;
+
+        case 11:
+            play_pyramid();
             break;
 
         default:    
