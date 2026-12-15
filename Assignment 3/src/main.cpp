@@ -6,6 +6,8 @@
 #include "word_tictactoe.h"
 #include "Misere Tic Tac Toe.h"
 #include "Diamond Tic-Tac-Toe.h"
+#include "SUS_game.h"
+#include "four-in-a-row.h"
 #include <iostream>
 #include <memory>
 #include <limits>
@@ -56,6 +58,30 @@ void play_diamond() {
     game.run();
 }
 
+void play_sus() {
+
+    auto ui = std::make_shared<SUSConsoleUI>();
+    auto board = std::make_shared<SUSBoard>();
+
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+
+    game.run();
+}
+
+
+void play_four() {
+    auto ui = std::make_shared<FourConsoleUI>();
+    auto board = std::make_shared<FourBoard>();
+
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
+
 
 int main() {
     while (true) {
@@ -69,6 +95,8 @@ int main() {
             << "5. Word Tic-Tac-Toe\n"
             << "6. Misère Tic-Tac-Toe\n"
             << "7. Diamond Tic-Tac-Toe\n"
+            << "8. SUS\n"
+            << "9. Four-in-a-Row\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -108,6 +136,14 @@ int main() {
 
         case 7:
             play_diamond();
+            break;
+
+        case 8:
+            play_sus();
+            break;
+
+        case 9:
+            play_four();
             break;
 
         default:    
