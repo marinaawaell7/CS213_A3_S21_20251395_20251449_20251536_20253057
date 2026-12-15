@@ -11,6 +11,23 @@ using namespace std;
 using namespace bgf;
 
 //NUMERICAL BOARD
+class NumericalBoard : public Board<int> {
+private:
+    array<bool, 10> used{};
+    vector<int> moveHistory;
+
+public:
+    NumericalBoard();
+    bool has_sum_15() const;
+    bool update_board(const Move<int>& move) override;
+    bool undo_move(const Move<int>& move) override;
+    bool is_win(const Player<int>& player) const override;
+    bool is_draw(const Player<int>& player) const override;
+    unique_ptr<Board<int>> clone() const override;
+    vector<Move<int>> get_valid_moves(int symbol) const override;
+    vector<vector<int>> get_display_matrix() const override;
+};
+
 NumericalBoard::NumericalBoard() : Board<int>(3, 3, 0){
     for (int i = 0; i < 10; ++i) {
     used[i] = false;
