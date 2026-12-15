@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include "BoardGame_Framework.h"
@@ -27,11 +26,6 @@ public:
     std::unique_ptr<bgf::Board<char>> clone() const override;
 
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
-};
-class MisereSmartPlayer : public bgf::Player<char> {
-    public:
-    MisereSmartPlayer(std::string name, char symbol);
-    std::optional<bgf::Move<char>> choose_move() override;
 };
 
 class MisereUI : public bgf::ConsoleUI<char> {
