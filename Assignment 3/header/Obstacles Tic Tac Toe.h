@@ -42,3 +42,9 @@ public:
 
     void display_board_matrix(const std::vector<std::vector<char>>& matrix) const override;
 };
+
+class ObstaclesSmartPlayer : public bgf::Player<char>{
+public:
+    ObstaclesSmartPlayer(std::string name, char symbol);
+    std::optional<bgf::Move<char>> choose_move() override;
+};
