@@ -47,3 +47,19 @@ public:
     std::optional<bgf::Move<char>>
     get_human_move(const bgf::Player<char>& player) override;
 };
+class DiamondSmartAI : public bgf::Player<char> {
+
+private:
+    char opponent_symbol() const;
+
+    int minimax(
+        bgf::Board<char>& simBoard,
+        char currentSymbol,
+        int depth
+    ) const;
+
+public:
+    DiamondSmartAI(std::string name, char symbol);
+
+    std::optional<bgf::Move<char>> choose_move() override;
+};

@@ -264,3 +264,132 @@ DiamondUI::get_human_move(
         row, col, player.get_symbol()
     );
 }
+// ==================== DIAMOND SMART AI ====================
+
+DiamondSmartAI::DiamondSmartAI(
+    std::string name,
+    char symbol
+)
+    : bgf::Player<char>(
+        name,
+        symbol,
+        bgf::PlayerType::AI
+    ) {
+}
+
+char DiamondSmartAI::opponent_symbol() const {
+
+    return (symbol == 'X') ? 'O' : 'X';
+}
+
+
+int DiamondSmartAI::minimax(
+    bgf::Board<char>& simBoard,
+    char currentSymbol,
+    int depth
+) const {
+
+    char lastSymbol =
+        (currentSymbol == 'X') ? 'O' : 'X';
+
+    bgf::Player<char> lastPlayer(
+        "Last Player",
+        lastSymbol,
+        bgf::PlayerType::AI
+    );
+
+    // Check whether the last player won.
+    if (simBoard.is_win(lastPlayer)) {
+
+        if (lastSymbol == symbol)
+            return 100 - depth;
+
+        return -100 + depth;
+    }
+
+    if (simBoard.is_draw(lastPlayer))
+        return 0;
+
+    std::vector<bgf::Move<char>> moves =
+        simBoard.get_valid_moves(currentSymbol);
+
+    if (moves.empty())
+        return 0;
+
+    bool maximizing = (currentSymbol == symbol);
+
+    int bestScore = maximizing ? -10000 : 10000;
+
+    for (const auto& move : moves) {
+
+        if (!simBoard.update_board(move))
+            continue;
+
+        char nextSymbol =
+            (currentSymbol == 'X') ? 'O' : 'X';
+
+        int score = minimax(
+            simBoard,
+            nextSymbol,
+            depth + 1
+        );
+
+        simBoard.undo_move(move);
+
+        if (maximizing)
+            bestScore = std::max(bestScore, score);
+        else
+            bestScore = std::min(bestScore, score);
+    }
+
+    return bestScore;
+}
+
+
+std::optional<bgf::Move<char>>
+DiamondSmartAI::choose_move() {
+
+    const bgf::Board<char>* originalBoard =
+        get_board_ptr();
+
+    if (!originalBoard)
+        return std::nullopt;
+
+    std::unique_ptr<bgf::Board<char>> simBoard =
+        originalBoard->clone();
+
+    if (!simBoard)
+        return std::nullopt;
+
+    std::vector<bgf::Move<char>> moves =
+        simBoard->get_valid_moves(symbol);
+
+    if (moves.empty())
+        return std::nullopt;
+
+    int bestScore = -10000;
+
+    std::optional<bgf::Move<char>> bestMove;
+
+    for (const auto& move : moves) {
+
+        if (!simBoard->update_board(move))
+            continue;
+
+        int score = minimax(
+            *simBoard,
+            opponent_symbol(),
+            1
+        );
+
+        simBoard->undo_move(move);
+
+        if (score > bestScore) {
+
+            bestScore = score;
+            bestMove = move;
+        }
+    }
+
+    return bestMove;
+}
