@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include "BoardGame_Framework.h"
@@ -28,9 +27,12 @@ public:
 
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 };
+
+// Smart computer player (full minimax, never makes a line unless forced)
 class MisereSmartPlayer : public bgf::Player<char> {
-    public:
+public:
     MisereSmartPlayer(std::string name, char symbol);
+
     std::optional<bgf::Move<char>> choose_move() override;
 };
 
