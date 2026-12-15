@@ -20,6 +20,9 @@ private:
 
 public:
     SUSBoard();
+ 
+    // Smart AI 
+    std::unique_ptr<bgf::Board<char>> clone() const override;
 
     bool update_board(const bgf::Move<char>& move) override;
 
@@ -31,6 +34,14 @@ public:
 
     int get_score(char symbol) const;
 };
+
+class SUSSmartAI : public bgf::Player<char> {
+public:
+    SUSSmartAI(const std::string& name, char symbol);
+
+    std::optional<bgf::Move<char>> choose_move() override;
+};
+
 
 class SUSConsoleUI : public bgf::ConsoleUI<char> {
 public:

@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include "BoardGame_Framework.h"
@@ -21,6 +22,14 @@ public:
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 
     int get_next_row(int column) const;
+};
+
+// Smart AI Player for Four-in-a-Row
+class FourSmartAI : public bgf::Player<char> {
+public:
+    FourSmartAI(const std::string& name, char symbol);
+
+    std::optional<bgf::Move<char>> choose_move() override;
 };
 
 class FourConsoleUI : public bgf::ConsoleUI<char> {
