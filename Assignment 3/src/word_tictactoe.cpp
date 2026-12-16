@@ -451,15 +451,13 @@ WordTicTacToeUI::get_human_move(
 }
 
 // Start Game 4
-void play_word_tic_tac_toe() {
-
+void play_word_tic_tac_toe()
+{
     auto board =
         std::make_shared<WordTicTacToeBoard>("dic.txt");
 
     if (!board->dictionary_loaded()) {
-
         std::cout << "Error: dic.txt not found or empty!\n";
-
         return;
     }
 
