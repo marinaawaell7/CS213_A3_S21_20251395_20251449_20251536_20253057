@@ -256,7 +256,7 @@ int count_opponent_winning_moves(
 
 // Smart AI constructor
 WordTicTacToeAI::WordTicTacToeAI(
-    const std::string& name,
+    std::string name,
     char symbol)
     : bgf::Player<char>(name, symbol, bgf::PlayerType::AI) {
 }
@@ -265,10 +265,9 @@ WordTicTacToeAI::WordTicTacToeAI(
 std::optional<bgf::Move<char>>
 WordTicTacToeAI::choose_move() {
 
-    auto board =
-        std::dynamic_pointer_cast<WordTicTacToeBoard>(
-            this->boardPtr
-        );
+    auto board = const_cast<WordTicTacToeBoard*>(
+        dynamic_cast<const WordTicTacToeBoard*>(this->boardPtr)
+    );
 
     if (!board)
         return std::nullopt;
@@ -327,51 +326,6 @@ WordTicTacToeAI::choose_move() {
     }
 
     return best_move;
-}
-
-// Random player constructor
-WordTicTacToeRandomPlayer::WordTicTacToeRandomPlayer(
-    const std::string& name,
-    char symbol)
-    : bgf::Player<char>(
-        name, symbol, bgf::PlayerType::RANDOM) {
-}
-
-// Random player move
-std::optional<bgf::Move<char>>
-WordTicTacToeRandomPlayer::choose_move() {
-
-    auto board =
-        std::dynamic_pointer_cast<WordTicTacToeBoard>(
-            this->boardPtr
-        );
-
-    if (!board)
-        return std::nullopt;
-
-    auto moves = board->get_valid_moves('A');
-
-    if (moves.empty())
-        return std::nullopt;
-
-    static std::random_device rd;
-    static std::mt19937 gen(rd());
-
-    std::uniform_int_distribution<> position_dist(
-        0, static_cast<int>(moves.size()) - 1
-    );
-
-    std::uniform_int_distribution<> letter_dist('A', 'Z');
-
-    auto position = moves[position_dist(gen)];
-
-    char letter = static_cast<char>(letter_dist(gen));
-
-    return bgf::Move<char>(
-        position.get_x(),
-        position.get_y(),
-        letter
-    );
 }
 
 // UI constructor
