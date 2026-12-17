@@ -1351,6 +1351,10 @@ void CalculateBoardLayout()
     }
     else if (selectedGame == GAME_4X4)
         rows = cols = 4;
+    else if (selectedGame == GAME_PYRAMID){
+    rows = 3;
+    cols = 5;
+    }
     else if (selectedGame == GAME_5X5 ||
              selectedGame == GAME_DIAMOND)
         rows = cols = 5;
