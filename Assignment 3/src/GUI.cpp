@@ -1349,6 +1349,12 @@ void CalculateBoardLayout()
         rows = 6;
         cols = 7;
     }
+    else if (selectedGame == GAME_4X4)
+        rows = cols = 4;
+    else if (selectedGame == GAME_PYRAMID){
+    rows = 3;
+    cols = 5;
+    }
     else if (selectedGame == GAME_5X5 ||
              selectedGame == GAME_DIAMOND)
         rows = cols = 5;
@@ -2367,6 +2373,40 @@ void HandleBoardClick(int x, int y)
 
         InvalidateRect(hwndMain, nullptr, FALSE);
         return;
+    }
+
+    if (selectedGame == GAME_4X4)
+    {
+        auto current = charEngine->get_current_player();
+
+        if (selectedMode == HUMAN_COMPUTER && current.get_type() != bgf::PlayerType::HUMAN)
+        return;
+        auto matrix = charBoard->get_board_matrix();
+        char symbol = current.get_symbol();
+        if (selectedRow == -1){
+            // First click
+            if (matrix[row][col] == symbol){
+                selectedRow = row;
+                selectedCol = col;
+            }
+        }
+    else{
+        if (matrix[row][col] == symbol){
+            selectedRow = row;
+            selectedCol = col;
+        }
+        else if (matrix[row][col] == ' '){
+            bgf::Move<char> move(row, col, symbol, selectedRow, selectedCol);
+
+            if (charEngine->submit_move(move)){
+                selectedRow = -1;
+                selectedCol = -1;
+                RunComputerTurn();
+            }
+        }
+    }
+    InvalidateRect(hwndMain, nullptr, FALSE);
+    return;
     }
 
     if (selectedGame == GAME_NUMERICAL ||
