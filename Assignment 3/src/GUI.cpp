@@ -17,7 +17,7 @@
 
 #include "BoardGame_Framework.h"
 #include "XO_Game.h"
-#include "Numerical Tic Tac Toe.h"
+#include "Numerical Tic Tac Tok.h"
 #include "Obstacles Tic Tac Toe.h"
 #include "5x5Tic_Tac_Toe.h"
 #include "word_tictactoe.h"
@@ -25,6 +25,9 @@
 #include "Diamond Tic-Tac-Toe.h"
 #include "SUS_game.h"
 #include "four-in-a-row.h"
+#include "4x4 Tic-Tac-Toe.h"
+#include "Pyramid Tic-Tac-Toe.h"
+#include "Memory Tic-Tac-Toe.h"
 
 using namespace std;
 
@@ -61,7 +64,10 @@ const COLORREF SHADOW   = RGB(2, 6, 22);
 const COLORREF WINCOLOR = RGB(255, 214, 102);
 
 // one accent colour for every game card
-const COLORREF ACCENTS[9] = { PINK, PURPLE, TEAL, BLUE, GOLD, CORAL, LIME, OCOLOR, PINK3 };
+const COLORREF ACCENTS[12] = {
+    PINK, PURPLE, TEAL, BLUE, GOLD, CORAL,
+    LIME, OCOLOR, PINK3, GOLD, PURPLE, TEAL
+};
 
 // ============================================================
 // GAME TYPES
@@ -77,7 +83,10 @@ enum GameID
     GAME_MISERE,
     GAME_DIAMOND,
     GAME_SUS,
-    GAME_FOUR
+    GAME_FOUR,
+    GAME_4X4,
+    GAME_PYRAMID,
+    GAME_MEMORY
 };
 
 enum Screen
@@ -163,6 +172,21 @@ vector<GameInfo> games =
         "seven columns. Pieces fall to the\n"
         "lowest empty cell. Connect four\n"
         "horizontally, vertically or diagonally."
+    },
+    {
+        "4x4 Tic-Tac-Toe",
+        "Play on a 4x4 board.\n"
+        "Complete a winning line to win."
+    },
+    {
+        "Pyramid Tic-Tac-Toe",
+        "Play on a pyramid-shaped board.\n"
+        "Complete a winning line to win."
+    },
+    {
+        "Memory Tic-Tac-Toe",
+        "Remember the board and your moves.\n"
+        "Complete a winning line to win."
     }
 };
 
@@ -1014,55 +1038,26 @@ void CreateCharGame()
 
     if (selectedMode == HUMAN_COMPUTER)
     {
-        if (selectedGame == GAME_XO)
+        switch (selectedGame)
         {
-            players[1] = make_shared<XOMinimaxPlayer>(
-                "Computer",
-                secondSymbol
-            );
-        }
-        else if (selectedGame == GAME_MISERE)
-        {
-            players[1] = make_shared<MisereSmartAI>(
-                "Computer",
-                secondSymbol
-            );
-        }
-        else if (selectedGame == GAME_DIAMOND)
-        {
-            players[1] = make_shared<DiamondSmartAI>(
-                "Computer",
-                secondSymbol
-            );
-        }
-        else if (selectedGame == GAME_WORD)
-        {
-            players[1] = make_shared<WordRandomPlayer>(
-                "Computer",
-                secondSymbol
-            );
-        }
-        else if (selectedGame == GAME_MISERE)
-        {
-            players[1] = make_shared<MisereSmartAI>(
-                "Computer",
-                secondSymbol
-            );
-        }
-        else
-        {
-            players[1] = make_shared<bgf::RandomPlayer<char>>(
-                "Computer",
-                secondSymbol
-            );
+        case GAME_XO: players[1] = make_shared<XOMinimaxPlayer>("Computer", secondSymbol); break;
+        case GAME_OBSTACLES: players[1] = make_shared<ObstaclesSmartPlayer>("Computer", secondSymbol); break;
+        case GAME_5X5: players[1] = make_shared<FiveByFiveAI>("Computer", secondSymbol); break;
+        case GAME_WORD: players[1] = make_shared<WordTicTacToeAI>("Computer", secondSymbol); break;
+        case GAME_MISERE: players[1] = make_shared<MisereSmartAI>("Computer", secondSymbol); break;
+        case GAME_DIAMOND: players[1] = make_shared<DiamondSmartAI>("Computer", secondSymbol); break;
+        case GAME_SUS: players[1] = make_shared<SUSSmartAI>("Computer", secondSymbol); break;
+        case GAME_FOUR: players[1] = make_shared<FourSmartAI>("Computer", secondSymbol); break;
+        case GAME_4X4: players[1] = make_shared<FourByFourTicTacToe_SmartPlayer>("Computer", secondSymbol); break;
+        case GAME_PYRAMID: players[1] = make_shared<PyramidSmartPlayer>("Computer", secondSymbol); break;
+        case GAME_MEMORY: players[1] = make_shared<MemorySmartPlayer>("Computer", secondSymbol); break;
+        default: players[1] = make_shared<bgf::RandomPlayer<char>>("Computer", secondSymbol); break;
         }
     }
     else
     {
         players[1] = make_shared<bgf::Player<char>>(
-            player2Name,
-            secondSymbol,
-            bgf::PlayerType::HUMAN
+            player2Name, secondSymbol, bgf::PlayerType::HUMAN
         );
     }
 
@@ -1118,6 +1113,18 @@ void CreateCharGame()
 
     case GAME_FOUR:
         charBoard = make_shared<FourBoard>();
+        break;
+
+    case GAME_4X4:
+        charBoard = make_shared<FourByFourTicTacToe_Board>();
+        break;
+
+    case GAME_PYRAMID:
+        charBoard = make_shared<PyramidBoard>();
+        break;
+
+    case GAME_MEMORY:
+        charBoard = make_shared<MemoryBoard>();
         break;
 
     default:
@@ -1402,11 +1409,11 @@ void DrawMenu(HDC hdc)
 
     int totalW = 3 * cardW + 2 * gapX;
     int startX = (windowWidth - totalW) / 2;
-    int startY = 285;
+    int startY = 220;
 
     float age = (GetTickCount64() - screenStart) / 1000.0f;
 
-    for (int i = 0; i < 9; i++)
+    for (int i = 0; i < 12; i++)
     {
         int row = i / 3;
         int col = i % 3;
@@ -2225,9 +2232,9 @@ void HandleMenuClick(int x, int y)
 
     int totalW = 3 * cardW + 2 * gapX;
     int startX = (windowWidth - totalW) / 2;
-    int startY = 285;
+    int startY = 220;
 
-    for (int i = 0; i < 9; i++)
+    for (int i = 0; i < 12; i++)
     {
         int row = i / 3;
         int col = i % 3;

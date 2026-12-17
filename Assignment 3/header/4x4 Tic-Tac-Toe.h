@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BoardGame_Framework.h"
+#include <string>
 
 class FourByFourTicTacToe_Board : public bgf::Board<char> {
 public:
@@ -26,6 +27,6 @@ public:
 
 class FourByFourTicTacToe_SmartPlayer : public bgf::Player<char> {
 public:
-    FourByFourTicTacToe_SmartPlayer(string name, char symbol);
+    FourByFourTicTacToe_SmartPlayer(std::string name, char symbol);
     std::optional<bgf::Move<char>> choose_move() override;
 };

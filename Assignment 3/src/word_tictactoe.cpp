@@ -1,10 +1,15 @@
 #include "word_tictactoe.h"
+using namespace std;
 
 #include <iostream>
 #include <fstream>
 #include <cctype>
 #include <limits>
 #include <random>
+#include <iostream>
+#include <memory>
+#include <array>
+#include <string>
 
 // Constructor
 WordTicTacToeBoard::WordTicTacToeBoard(
@@ -337,34 +342,33 @@ WordTicTacToeUI::WordTicTacToeUI()
 std::array<std::shared_ptr<bgf::Player<char>>, 2>
 WordTicTacToeUI::setup_players() {
 
-    std::array<std::shared_ptr<bgf::Player<char>>, 2> players;
+    array<shared_ptr<bgf::Player<char>>, 2> players;
+
+    cout << "\n=== Word Tic-Tac-Toe ===\n";
 
     for (int i = 0; i < 2; i++) {
 
-        std::string label =
-            "Player " + std::to_string(i + 1);
-
-        std::string name = prompt_player_name(label);
-
-        bgf::PlayerType type = prompt_player_type(label);
+        string name;
+        int choice;
 
         char symbol = (i == 0) ? '1' : '2';
 
-        if (type == bgf::PlayerType::HUMAN) {
+        cout << "Enter Player " << i + 1 << " name: ";
+        getline(cin >> ws, name);
 
-            players[i] = std::make_shared<bgf::Player<char>>(
+        cout << "\nChoose player type for " << name << ":\n";
+        cout << "1. Human\n";
+        cout << "2. Smart AI\n";
+        cout << "Your choice: ";
+        cin >> choice;
+
+        if (choice == 1) {
+            players[i] = make_shared<bgf::Player<char>>(
                 name, symbol, bgf::PlayerType::HUMAN
             );
         }
-        else if (type == bgf::PlayerType::RANDOM) {
-
-            players[i] = std::make_shared<WordTicTacToeRandomPlayer>(
-                name, symbol
-            );
-        }
         else {
-
-            players[i] = std::make_shared<WordTicTacToeAI>(
+            players[i] = make_shared<WordTicTacToeAI>(
                 name, symbol
             );
         }
