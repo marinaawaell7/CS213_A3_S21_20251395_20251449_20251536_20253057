@@ -25,6 +25,13 @@ const int winningLines[7][3][2]={
 // Pyramid Board
 PyramidBoard::PyramidBoard() : Board<char>(3, 5){
 
+    // Make all cells obstacles
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 5; j++) {
+            board[i][j] = '#';
+        }
+    }
+
     // Empty valid cells
     board[0][2] = '.';
     board[1][1] = '.';
