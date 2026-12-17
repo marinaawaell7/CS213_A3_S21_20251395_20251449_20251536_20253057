@@ -87,8 +87,14 @@ vector<vector<char>> MemoryBoard::get_display_matrix() const{
     // Reveal the board when the game ends
     if (has_three('X') || has_three('O') || n_moves == 9)
         return board;
-    // Hide all marks while the game is still running
+    // Hide X and O, but show a neutral marker
     vector<vector<char>> hiddenBoard(3, vector<char>(3, ' '));
+    for (int r = 0; r < 3; r++){
+        for (int c = 0; c < 3; c++){
+            if (board[r][c] == 'X' || board[r][c] == 'O')
+                hiddenBoard[r][c] = '*';
+        }
+    }
     return hiddenBoard;
 }
 
