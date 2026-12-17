@@ -5,7 +5,7 @@
 #include <limits>
 
 #include "BoardGame_Framework.h"
-#include "Numerical Tic Tac Tok.h"
+#include "Numerical Tic Tac Toe.h"
 
 using namespace std;
 using namespace bgf;
