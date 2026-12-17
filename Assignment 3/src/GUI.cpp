@@ -17,7 +17,7 @@
 
 #include "BoardGame_Framework.h"
 #include "XO_Game.h"
-#include "Numerical Tic Tac Toe.h"
+#include "Numerical Tic Tac Tok.h"
 #include "Obstacles Tic Tac Toe.h"
 #include "5x5Tic_Tac_Toe.h"
 #include "word_tictactoe.h"
