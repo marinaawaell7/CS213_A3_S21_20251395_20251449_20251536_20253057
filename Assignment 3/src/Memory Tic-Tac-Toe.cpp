@@ -84,6 +84,10 @@ unique_ptr<Board<char>> MemoryBoard::clone() const{
 
 // Hide all marks
 vector<vector<char>> MemoryBoard::get_display_matrix() const{
+    // Reveal the board when the game ends
+    if (has_three('X') || has_three('O') || n_moves == 9)
+        return board;
+    // Hide all marks while the game is still running
     vector<vector<char>> hiddenBoard(3, vector<char>(3, ' '));
     return hiddenBoard;
 }
